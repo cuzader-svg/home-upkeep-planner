@@ -1,5 +1,7 @@
 # Home Upkeep Planner
 
+**By Shugum Roy**
+
 **An AI product case study: why customers don't come back after a home service that went fine, and a 2-minute plan that addresses it.**
 
 | | |
