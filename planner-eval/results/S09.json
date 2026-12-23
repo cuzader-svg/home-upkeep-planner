@@ -1,0 +1,161 @@
+{
+  "id": "S09",
+  "sent": {
+    "profile": "City: Kolkata\nHousehold: Family with young kids\nService just done: Pest control (on 14 Oct 2026, 2 months ago)\nAbout the home: Own ground-floor flat. Termite marks on the wooden door frame. Overhead water tank and an RO purifier. No AC.",
+    "covered": []
+  },
+  "status": 200,
+  "secs": 4,
+  "response": {
+    "mode": "live",
+    "today": "2026-12-12",
+    "plan": {
+      "questions_to_improve": [
+        "When was your water tank last cleaned?",
+        "When were the RO filters last replaced?"
+      ],
+      "not_needed_yet": [],
+      "summary": "Your home will need general pest follow-up and water system checks in the coming weeks, alongside prompt attention to the termite marks.",
+      "items": [
+        {
+          "key": "pest_general",
+          "window_start": "2027-01-12",
+          "confidence": "high",
+          "basis": "Rule-of-thumb interval of 3 to 6 months for general pest control. Typical gap: every 3–6 months (rule of thumb, not manufacturer advice).",
+          "status": "due_soon",
+          "window_end": "2027-04-12",
+          "why": "Since your last pest treatment was in October, a follow-up is due around January for your family's home.",
+          "title": "General pest control refresher",
+          "options": [
+            "DIY: Gel baits for light infestations.",
+            "Your regular pest control technician",
+            "Home-services app"
+          ]
+        },
+        {
+          "status": "symptom",
+          "key": "pest_termite",
+          "basis": "Customer mentioned termite marks on the wooden door frame.",
+          "window_start": "2026-12-12",
+          "options": [
+            "Specialized termite treatment provider",
+            "Home-services app"
+          ],
+          "window_end": "2026-12-22",
+          "why": "You noticed termite marks on your wooden door frame, which needs prompt treatment to prevent further damage.",
+          "title": "Termite inspection and treatment",
+          "confidence": "high"
+        },
+        {
+          "confidence": "medium",
+          "basis": "Rule-of-thumb interval of every 6 months for water tanks. Typical gap: every 6 months (rule of thumb, not manufacturer advice).",
+          "key": "water_tank_clean",
+          "status": "due_soon",
+          "options": [
+            "Local tank cleaning vendor",
+            "Home-services app"
+          ],
+          "window_start": "2026-12-12",
+          "why": "As a ground-floor flat with an overhead tank, scheduling a routine cleaning soon ensures clean water for the household.",
+          "title": "Overhead water tank cleaning",
+          "window_end": "2027-01-11"
+        },
+        {
+          "basis": "Rule-of-thumb interval of 6 to 12 months for RO filters. Typical gap: every 6–12 months (rule of thumb, not manufacturer advice).",
+          "window_end": "2027-01-11",
+          "window_start": "2026-12-12",
+          "options": [
+            "DIY: Check TDS with a cheap meter monthly.",
+            "Brand service technician",
+            "Local water purifier mechanic",
+            "Home-services app"
+          ],
+          "status": "due_soon",
+          "key": "ro_filter",
+          "title": "RO water purifier service",
+          "confidence": "medium",
+          "why": "Getting your RO purifier checked ensures safe drinking water for your young kids."
+        }
+      ]
+    },
+    "trace": [
+      {
+        "tool": "fallback",
+        "input": {
+          "from": "gemini-3.8-flash",
+          "to": "gemini-3.5-flash-lite"
+        },
+        "output_summary": "primary model over its quota; restarted on fallback model"
+      },
+      {
+        "tool": "get_seasonal_context",
+        "input": {
+          "city": "Kolkata",
+          "month": 12
+        },
+        "output_summary": {
+          "city": "Kolkata",
+          "climate_group": "hot_humid_coastal",
+          "assumption": null,
+          "months_in_window": [
+            12,
+            1,
+            2,
+            3
+          ],
+          "seasons_in_window": [
+            "summer",
+            "winter"
+          ]
+        }
+      },
+      {
+        "tool": "get_upkeep_guidance",
+        "input": {
+          "keys": [
+            "pest_general",
+            "pest_termite",
+            "water_tank_clean",
+            "ro_filter"
+          ]
+        },
+        "output_summary": "4 items"
+      },
+      {
+        "tool": "compute_due_dates",
+        "input": {
+          "entries": [
+            {
+              "last_done": "2026-10-14",
+              "key": "pest_general"
+            },
+            {
+              "key": "pest_termite",
+              "last_done": "unknown"
+            },
+            {
+              "last_done": "unknown",
+              "key": "water_tank_clean"
+            },
+            {
+              "key": "ro_filter",
+              "last_done": "unknown"
+            }
+          ]
+        },
+        "output_summary": "pest_general: due_within_90_days; pest_termite: symptom_only; water_tank_clean: unknown_last_done; ro_filter: unknown_last_done"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "items": 4,
+          "not_needed": 0,
+          "diy_replaced": 2,
+          "moved_as_covered": 0
+        },
+        "output_summary": "plan accepted"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite"
+  }
+}

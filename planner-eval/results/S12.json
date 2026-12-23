@@ -1,0 +1,181 @@
+{
+  "id": "S12",
+  "sent": {
+    "profile": "City: Ahmedabad\nHousehold: Family with young kids\nService just done: Kitchen deep clean (on 18 Nov 2026, 4 weeks ago)\nAbout the home: Ghar mein 2 AC hain, geyser, RO aur chimney. Maid daily safai karti hai, bathroom bhi wahi karti hai.",
+    "covered": [
+      "maid_deep"
+    ]
+  },
+  "status": 200,
+  "secs": 3,
+  "response": {
+    "mode": "live",
+    "today": "2026-12-12",
+    "plan": {
+      "items": [
+        {
+          "confidence": "medium",
+          "basis": "Rule-of-thumb interval (about 365 days) and current winter season in Ahmedabad. Typical gap: every 12 months (rule of thumb, not manufacturer advice).",
+          "window_end": "2027-01-11",
+          "title": "Geyser service / check",
+          "key": "geyser_service",
+          "options": [
+            "Your regular service provider",
+            "A home-services app"
+          ],
+          "why": "Your geyser is actively used during the Ahmedabad winter, so a timely check ensures it heats safely.",
+          "status": "due_soon",
+          "window_start": "2026-12-12"
+        },
+        {
+          "window_start": "2026-12-12",
+          "basis": "Rule-of-thumb interval (about 90 to 180 days) for heavy cooking and oil buildup. Typical gap: every 3–6 months (rule of thumb, not manufacturer advice).",
+          "confidence": "medium",
+          "window_end": "2027-01-11",
+          "title": "Chimney cleaning",
+          "status": "due_soon",
+          "options": [
+            "DIY: Wash baffle filters monthly with hot soapy water.",
+            "Your regular cleaning provider",
+            "A home-services app"
+          ],
+          "why": "Since you have a chimney and cook regularly, keeping the filters clear prevents suction drops.",
+          "key": "chimney_clean"
+        },
+        {
+          "window_end": "2027-01-11",
+          "confidence": "medium",
+          "title": "RO water purifier service",
+          "status": "due_soon",
+          "options": [
+            "DIY: Check TDS with a cheap meter monthly.",
+            "Your regular RO technician",
+            "A home-services app"
+          ],
+          "key": "ro_filter",
+          "window_start": "2026-12-12",
+          "why": "Routine filter replacement keeps your drinking water clean for the family.",
+          "basis": "Rule-of-thumb interval (6 to 12 months) for safe drinking water. Typical gap: every 6–12 months (rule of thumb, not manufacturer advice)."
+        },
+        {
+          "why": "With two ACs in the house, a service before the Ahmedabad summer arrives keeps them running efficiently.",
+          "key": "ac_service",
+          "title": "AC filter and wet clean",
+          "window_end": "2027-01-11",
+          "options": [
+            "DIY: Rinse the indoor filter every 2 to 4 weeks in heavy use.",
+            "Your regular AC technician",
+            "A home-services app"
+          ],
+          "confidence": "medium",
+          "status": "due_soon",
+          "window_start": "2026-12-12",
+          "basis": "Rule-of-thumb interval before summer usage kicks in. Typical gap: every 3–6 months (rule of thumb, not manufacturer advice)."
+        }
+      ],
+      "questions_to_improve": [
+        "When were your geyser, chimney, RO, and ACs last serviced?"
+      ],
+      "summary": "Your geyser, chimney, RO, and ACs will need attention over the coming months to keep everything running smoothly through winter and into summer.",
+      "not_needed_yet": [
+        {
+          "title": "Kitchen deep clean",
+          "reason": "Handled daily and routinely by your help at home."
+        },
+        {
+          "title": "Bathroom deep clean",
+          "reason": "Handled routinely by your help at home."
+        }
+      ]
+    },
+    "trace": [
+      {
+        "tool": "fallback",
+        "input": {
+          "from": "gemini-3.8-flash",
+          "to": "gemini-3.5-flash-lite"
+        },
+        "output_summary": "primary model over its quota; restarted on fallback model"
+      },
+      {
+        "tool": "get_seasonal_context",
+        "input": {
+          "city": "Ahmedabad",
+          "month": 12
+        },
+        "output_summary": {
+          "city": "Ahmedabad",
+          "climate_group": "hot_semi_arid_west",
+          "assumption": null,
+          "months_in_window": [
+            12,
+            1,
+            2,
+            3
+          ],
+          "seasons_in_window": [
+            "summer",
+            "winter"
+          ]
+        }
+      },
+      {
+        "tool": "get_upkeep_guidance",
+        "input": {
+          "keys": [
+            "ac_service",
+            "geyser_service",
+            "ro_filter",
+            "chimney_clean",
+            "kitchen_clean",
+            "bathroom_clean"
+          ]
+        },
+        "output_summary": "6 items"
+      },
+      {
+        "tool": "compute_due_dates",
+        "input": {
+          "entries": [
+            {
+              "key": "kitchen_clean",
+              "last_done": "2026-11-18"
+            },
+            {
+              "last_done": "unknown",
+              "key": "ac_service"
+            },
+            {
+              "key": "geyser_service",
+              "last_done": "unknown"
+            },
+            {
+              "last_done": "unknown",
+              "key": "ro_filter"
+            },
+            {
+              "last_done": "unknown",
+              "key": "chimney_clean"
+            },
+            {
+              "key": "bathroom_clean",
+              "last_done": "unknown"
+            }
+          ]
+        },
+        "output_summary": "kitchen_clean: due_within_90_days; ac_service: unknown_last_done; geyser_service: unknown_last_done; ro_filter: unknown_last_done; chimney_clean: unknown_last_done; bathroom_clean: unknown_last_done"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "items": 4,
+          "not_needed": 2,
+          "diy_replaced": 3,
+          "moved_as_covered": 0
+        },
+        "output_summary": "plan accepted"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "home-upkeep-planner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@google/genai": "3.8.0"
+  }
+}

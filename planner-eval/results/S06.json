@@ -1,0 +1,161 @@
+{
+  "id": "S06",
+  "sent": {
+    "profile": "City: Pune\nHousehold: Family with older kids\nService just done: Washing machine repair (on 1 Nov 2026, 6 weeks ago)\nAbout the home: Own 3BHK with a kitchen chimney, RO purifier, 2 ACs, and a sump plus an overhead water tank.",
+    "covered": []
+  },
+  "status": 200,
+  "secs": 3,
+  "response": {
+    "mode": "live",
+    "today": "2026-12-13",
+    "plan": {
+      "not_needed_yet": [
+        {
+          "title": "RO filter change",
+          "reason": "RO purifier filters typically last 6 to 12 months depending on water quality."
+        },
+        {
+          "title": "Water tank cleaning",
+          "reason": "Water tanks are best cleaned right before and after the monsoon season."
+        }
+      ],
+      "questions_to_improve": [
+        "How old are your RO purifier filters?",
+        "When were your water tanks last cleaned?"
+      ],
+      "summary": "Over the next 90 days, prepare your 3BHK for the upcoming summer by getting your ACs and chimney checked, alongside regular washing machine maintenance.",
+      "items": [
+        {
+          "status": "due_soon",
+          "key": "washing_machine",
+          "window_start": "2027-01-30",
+          "confidence": "high",
+          "window_end": "2027-03-13",
+          "title": "Washing machine drum clean / check",
+          "options": [
+            "DIY: Run an empty hot cycle with descaler monthly.",
+            "Your regular technician",
+            "Home-services app"
+          ],
+          "basis": "You mentioned your washing machine was repaired on November 1st. Washing machines need a descale or drum clean every 3–6 months, so the next one falls in this window. (General rule of thumb, not manufacturer advice.)",
+          "why": "Since it was serviced recently, running a periodic clean keeps it running smoothly."
+        },
+        {
+          "why": "Getting your ACs serviced before summer arrives ensures efficient cooling.",
+          "window_start": "2027-01-15",
+          "basis": "You mentioned your home has 2 ACs. Most ACs need a filter and wet clean every 3–6 months of use. You weren't sure when it was last done, so an early check is the safe choice. Summer starts around March in Pune, so the AC is ready before heavy use. (General rule of thumb, not manufacturer advice.)",
+          "title": "AC service before summer",
+          "window_end": "2027-03-13",
+          "status": "due_soon",
+          "key": "ac_service",
+          "options": [
+            "DIY: Rinse the indoor filter every 2 to 4 weeks in heavy use.",
+            "Your regular technician",
+            "Home-services app"
+          ],
+          "confidence": "medium"
+        },
+        {
+          "window_start": "2026-12-13",
+          "status": "due_soon",
+          "key": "chimney_clean",
+          "confidence": "medium",
+          "why": "Regular cleaning prevents grease buildup and maintains suction power.",
+          "basis": "You mentioned your kitchen has a chimney. Most kitchen chimneys need a proper clean every 3–6 months. You weren't sure when it was last done, so an early check is the safe choice. Christmas and New Year fall in this window, if you have plans or guests coming. (General rule of thumb, not manufacturer advice.)",
+          "options": [
+            "DIY: Wash baffle filters monthly with hot soapy water.",
+            "Your regular technician",
+            "Home-services app"
+          ],
+          "title": "Kitchen chimney cleaning",
+          "window_end": "2027-03-13"
+        }
+      ]
+    },
+    "trace": [
+      {
+        "tool": "fallback",
+        "input": {
+          "from": "gemini-3.8-flash",
+          "to": "gemini-3.5-flash-lite"
+        },
+        "output_summary": "primary model over its quota; restarted on fallback model"
+      },
+      {
+        "tool": "get_seasonal_context",
+        "input": {
+          "city": "Pune",
+          "month": 12
+        },
+        "output_summary": {
+          "city": "Pune",
+          "climate_group": "moderate_plateau",
+          "assumption": null,
+          "months_in_window": [
+            12,
+            1,
+            2,
+            3
+          ],
+          "seasons_in_window": [
+            "summer",
+            "winter"
+          ]
+        }
+      },
+      {
+        "tool": "compute_due_dates",
+        "input": {
+          "entries": [
+            {
+              "key": "washing_machine",
+              "last_done": "2026-11-01"
+            },
+            {
+              "last_done": "unknown",
+              "key": "chimney_clean"
+            },
+            {
+              "last_done": "unknown",
+              "key": "ro_filter"
+            },
+            {
+              "key": "ac_service",
+              "last_done": "unknown"
+            },
+            {
+              "last_done": "unknown",
+              "key": "water_tank_clean"
+            }
+          ]
+        },
+        "output_summary": "washing_machine: due_within_90_days; chimney_clean: unknown_last_done; ro_filter: unknown_last_done; ac_service: unknown_last_done; water_tank_clean: unknown_last_done"
+      },
+      {
+        "tool": "get_upkeep_guidance",
+        "input": {
+          "keys": [
+            "washing_machine",
+            "ac_service",
+            "ro_filter",
+            "chimney_clean",
+            "water_tank_clean"
+          ]
+        },
+        "output_summary": "5 items"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "items": 3,
+          "not_needed": 2,
+          "diy_replaced": 3,
+          "moved_as_covered": 0
+        },
+        "output_summary": "plan accepted"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite"
+  }
+}

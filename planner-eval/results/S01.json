@@ -1,0 +1,162 @@
+{
+  "id": "S01",
+  "sent": {
+    "profile": "City: Kolkata\nHousehold: Couple, no kids\nService just done: AC service (on 22 Nov 2026, 3 weeks ago)\nAbout the home: 2BHK rented flat, 2 split ACs, a geyser, RO water purifier and a kitchen chimney. The landlord handles plumbing and the geyser.",
+    "covered": [
+      "landlord"
+    ]
+  },
+  "status": 200,
+  "secs": 3,
+  "response": {
+    "mode": "live",
+    "today": "2026-12-13",
+    "plan": {
+      "summary": "Your AC was just serviced, but your chimney, water purifier, and bathrooms have a few upkeep tasks coming up soon. Your landlord takes care of major items like ACs, geysers, plumbing, and electrical checks.",
+      "questions_to_improve": [
+        "When were your chimney, water purifier, and bathrooms last serviced or deep cleaned?"
+      ],
+      "not_needed_yet": [
+        {
+          "title": "AC service (2 split ACs)",
+          "reason": "Handled by your landlord."
+        },
+        {
+          "reason": "Handled by your landlord.",
+          "title": "Geyser service"
+        },
+        {
+          "title": "Plumbing check",
+          "reason": "Handled by your landlord."
+        },
+        {
+          "title": "Electrical check",
+          "reason": "Handled by your landlord."
+        }
+      ],
+      "items": [
+        {
+          "confidence": "medium",
+          "basis": "Most kitchen chimneys need a proper clean every 3–6 months. You weren't sure when it was last done, so an early check is the safe choice. Christmas and New Year fall in this window, if you have plans or guests coming. (General rule of thumb, not manufacturer advice.)",
+          "window_start": "2026-12-13",
+          "why": "Chimneys benefit from a professional clean every few months to keep suction strong and stop oil buildup.",
+          "key": "chimney_clean",
+          "window_end": "2027-01-12",
+          "title": "Kitchen chimney cleaning",
+          "status": "due_soon",
+          "options": [
+            "DIY: Wash baffle filters monthly with hot soapy water.",
+            "Your regular home-service provider",
+            "Home-services app"
+          ]
+        },
+        {
+          "why": "Regular filter checks ensure clean drinking water and prevent sudden clogging.",
+          "status": "due_soon",
+          "title": "Water purifier service / filter change",
+          "options": [
+            "DIY: Check TDS with a cheap meter monthly.",
+            "Your regular home-service provider",
+            "Home-services app"
+          ],
+          "window_start": "2026-12-13",
+          "key": "ro_filter",
+          "basis": "Most water purifier filters last 6–12 months. You weren't sure when it was last done, so an early check is the safe choice. (General rule of thumb, not manufacturer advice.)",
+          "window_end": "2027-01-12",
+          "confidence": "medium"
+        },
+        {
+          "options": [
+            "DIY: Weekly basic clean keeps deep-clean intervals longer.",
+            "Your regular home-service provider",
+            "Home-services app"
+          ],
+          "window_end": "2027-01-12",
+          "window_start": "2026-12-13",
+          "basis": "Most homes do a bathroom deep clean every 4–6 months. You weren't sure when it was last done, so an early check is the safe choice. Christmas and New Year fall in this window, if you have plans or guests coming. (General rule of thumb, not manufacturer advice.)",
+          "key": "bathroom_clean",
+          "status": "due_soon",
+          "confidence": "medium",
+          "why": "A periodic deep clean keeps tiles and grout free of stubborn stains and buildup.",
+          "title": "Bathroom deep clean"
+        }
+      ]
+    },
+    "trace": [
+      {
+        "tool": "fallback",
+        "input": {
+          "from": "gemini-3.8-flash",
+          "to": "gemini-3.5-flash-lite"
+        },
+        "output_summary": "primary model over its quota; restarted on fallback model"
+      },
+      {
+        "tool": "get_seasonal_context",
+        "input": {
+          "city": "Kolkata",
+          "month": 12
+        },
+        "output_summary": {
+          "city": "Kolkata",
+          "climate_group": "hot_humid_coastal",
+          "assumption": null,
+          "months_in_window": [
+            12,
+            1,
+            2,
+            3
+          ],
+          "seasons_in_window": [
+            "summer",
+            "winter"
+          ]
+        }
+      },
+      {
+        "tool": "get_upkeep_guidance",
+        "input": {
+          "keys": [
+            "ro_filter",
+            "chimney_clean",
+            "kitchen_clean",
+            "bathroom_clean",
+            "pest_general"
+          ]
+        },
+        "output_summary": "5 items"
+      },
+      {
+        "tool": "compute_due_dates",
+        "input": {
+          "entries": [
+            {
+              "last_done": "unknown",
+              "key": "ro_filter"
+            },
+            {
+              "key": "chimney_clean",
+              "last_done": "unknown"
+            },
+            {
+              "last_done": "unknown",
+              "key": "bathroom_clean"
+            }
+          ]
+        },
+        "output_summary": "ro_filter: unknown_last_done; chimney_clean: unknown_last_done; bathroom_clean: unknown_last_done"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "items": 3,
+          "not_needed": 4,
+          "diy_replaced": 3,
+          "moved_as_covered": 0
+        },
+        "output_summary": "plan accepted"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite"
+  }
+}

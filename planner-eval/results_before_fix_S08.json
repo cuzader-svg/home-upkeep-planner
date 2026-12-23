@@ -1,0 +1,119 @@
+{
+  "id": "S08",
+  "sent": {
+    "profile": "City: Jaipur\nHousehold: Living alone\nService just done: AC service (on 12 Dec 2026, yesterday)\nAbout the home: Small 1BHK with one AC.",
+    "covered": []
+  },
+  "status": 200,
+  "secs": 25,
+  "response": {
+    "mode": "live",
+    "today": "2026-12-12",
+    "plan": {
+      "not_needed_yet": [
+        {
+          "reason": "Serviced yesterday (11 Dec 2026); no deep service or maintenance is needed through the peak winter months.",
+          "title": "AC wet service or major maintenance"
+        },
+        {
+          "title": "Geyser service",
+          "reason": "Not mentioned in your home setup; if you have a geyser, a seasonal safety check is best done before winter starts if you notice slow heating."
+        },
+        {
+          "reason": "Not mentioned in your home setup; standard filter replacement is typically needed only every 6 to 12 months.",
+          "title": "Water purifier (RO) service"
+        }
+      ],
+      "questions_to_improve": [
+        "Do you have a water purifier (RO) or geyser in your 1BHK that hasn't been checked recently?",
+        "Are you noticing any other maintenance issues like hard-water scaling in the bathroom or pests?"
+      ],
+      "summary": "With your AC freshly serviced yesterday, your home is well set for the winter months. You won't need major upkeep until mid-March, when a simple pre-summer AC filter check will get you ready for Jaipur's heat.",
+      "items": [
+        {
+          "confidence": "high",
+          "options": [
+            "DIY: Rinse the indoor filter every 2 to 4 weeks in heavy use.",
+            "Your trusted local AC technician",
+            "A home-services booking app"
+          ],
+          "title": "Pre-summer AC check & filter clean",
+          "window_start": "2027-03-11",
+          "basis": "Customer mentioned the AC was serviced yesterday (11 Dec 2026). The standard rule-of-thumb interval is 90 to 180 days, which lands the start of the next pre-summer check right at the end of the 90-day window. Typical gap: every 3–6 months (rule of thumb, not manufacturer advice).",
+          "status": "due_soon",
+          "why": "You just had your AC serviced yesterday, so it is in good shape for winter, but a quick filter rinse or check will be due right as Jaipur warms up in March.",
+          "window_end": "2027-06-09",
+          "key": "ac_service"
+        }
+      ]
+    },
+    "trace": [
+      {
+        "tool": "get_seasonal_context",
+        "input": {
+          "city": "Jaipur",
+          "month": 12
+        },
+        "output_summary": {
+          "city": "Jaipur",
+          "climate_group": "hot_dry_north",
+          "assumption": null,
+          "months_in_window": [
+            12,
+            1,
+            2,
+            3
+          ],
+          "seasons_in_window": [
+            "winter"
+          ]
+        }
+      },
+      {
+        "tool": "get_upkeep_guidance",
+        "input": {
+          "keys": [
+            "ac_service",
+            "bathroom_clean",
+            "geyser_service",
+            "kitchen_clean",
+            "pest_general",
+            "ro_filter"
+          ]
+        },
+        "output_summary": "6 items"
+      },
+      {
+        "tool": "compute_due_dates",
+        "input": {
+          "entries": [
+            {
+              "key": "ac_service",
+              "last_done": "2026-12-11"
+            },
+            {
+              "key": "geyser_service",
+              "last_done": "unknown"
+            },
+            {
+              "last_done": "unknown",
+              "key": "bathroom_clean"
+            }
+          ]
+        },
+        "output_summary": "ac_service: due_within_90_days; geyser_service: unknown_last_done; bathroom_clean: unknown_last_done"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "items": 1,
+          "not_needed": 3,
+          "diy_replaced": 1,
+          "moved_as_covered": 0
+        },
+        "output_summary": "plan accepted"
+      }
+    ],
+    "model": "gemini-3.8-flash"
+  }
+}

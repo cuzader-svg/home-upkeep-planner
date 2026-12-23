@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Home Upkeep Planner</title>
+<meta name="description" content="Tell it about your home and your last service; get a plain 90-day plan of what's due, what isn't, and when.">
+<style>
+:root{--bg:#fff;--surface:#f6f6f8;--card:#fff;--ink:#0f0f10;--muted:#5f5f69;--line:#e5e5ea;--primary:#0f0f10;--primary-ink:#fff;--accent:#6e42e5;--accent-soft:#f1ecfe;--warn:#b04a00;--ok:#0a7d55;--chip:#f1f1f4;--shadow:0 1px 2px rgba(16,16,24,.06),0 4px 16px rgba(16,16,24,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--primary);display:grid;place-items:center;flex:none}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.2px}
+.back{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--chip);flex:none}
+.back[hidden]{display:none}
+.back:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pill{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);background:var(--chip);border-radius:999px;padding:4px 10px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 72px}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.5px;margin:8px 0 8px;font-weight:800}
+h2{font-size:20px;margin:28px 0 10px;letter-spacing:-.2px}
+.lede{color:var(--muted);margin:0 0 16px;font-size:16px}
+.trust{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.trust span{font-size:13px;font-weight:600;background:var(--surface);border-radius:999px;padding:5px 10px;color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.step b{width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.step h2{margin:0;font-size:18px}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+.hint{font-weight:400;color:var(--muted);font-size:14px}
+input,select,textarea,.field{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus,.field:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{min-height:140px;resize:vertical;padding-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.row{grid-template-columns:1fr}h1{font-size:25px}}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;color:var(--ink)}
+.primary{background:var(--primary);color:var(--primary-ink);width:100%;margin-top:16px;font-size:17px;padding:15px 16px}
+.primary:disabled{opacity:.6;cursor:wait}
+#go{position:sticky;bottom:12px;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.ghost{background:var(--chip);color:var(--ink);padding:9px 13px;font-size:14px}
+.ghost:hover{background:#e7e7ec}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.note{font-size:14px;color:var(--muted)}
+#trace li{margin:8px 0}
+#trace .raw summary{font-size:14px;color:var(--muted);cursor:pointer}
+#trace .raw pre{white-space:pre-wrap;word-break:break-word;font-size:14px}
+.err{color:var(--warn)}
+/* service tiles */
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 10px}
+@media (max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}
+ .tiles .tile{flex-direction:row;justify-content:flex-start;text-align:left;padding:10px 10px;gap:8px;min-height:56px}
+ .tiles .tile .ic{font-size:22px;flex:none}}
+.subchips{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#F3EFFD}
+.sub-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.subchips .sub-h{display:block;font-size:14px;font-weight:600}
+.subchips button{font-size:14px;padding:8px 12px}
+.subchips button[aria-pressed="true"]{border-color:#6D4AFF;background:#fff;font-weight:600}
+.tile{background:var(--surface);border:1px solid transparent;border-radius:14px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:600;line-height:1.2;text-align:center}
+.tile .ic{font-size:24px;line-height:1}
+.tile[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+/* date field + calendar */
+.date-wrap{position:relative}
+.field.date{display:flex;align-items:center;justify-content:space-between;text-align:left;font-weight:400;cursor:pointer}
+.field.date .ph{color:var(--muted)}
+.cal{position:absolute;z-index:6;left:0;top:calc(100% + 6px);width:min(340px,100%);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(16,16,24,.18);padding:12px}
+.cal-head{display:grid;grid-template-columns:38px 1fr 1fr 38px;gap:6px;align-items:center;margin-bottom:8px}
+.cal-head select{padding:8px 6px 8px 10px;font-weight:600}
+.nav{background:var(--chip);padding:0;height:38px;font-size:20px;line-height:1}
+.nav:disabled{opacity:.35;cursor:default}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dow span{font-size:13px;font-weight:600;color:var(--muted);padding:4px 0}
+.day{padding:0;height:38px;border-radius:10px;background:none;font-weight:500;font-size:15px}
+.day:hover:not(:disabled){background:var(--accent-soft)}
+.day:disabled{color:#c2c2ca;cursor:default}
+.day.today{box-shadow:inset 0 0 0 1px var(--ink)}
+.day[aria-selected="true"]{background:var(--accent);color:#fff}
+.day:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cal-foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.cal-foot button{font-size:14px;padding:8px 12px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.quick button{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--surface)}
+/* about + voice */
+.ta-wrap{position:relative}
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.mic{display:inline-flex;align-items:center;gap:8px;background:var(--primary);color:#fff;border-radius:999px;padding:10px 16px}
+.mic[aria-pressed="true"]{background:#d1242f}
+.mic .dot{width:9px;height:9px;border-radius:50%;background:#fff;opacity:.9}
+.mic[aria-pressed="true"] .dot{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+.voice select{width:auto;padding:9px 12px;border-radius:999px;font-size:14px}
+.count{margin-left:auto;font-size:13px;color:var(--muted)}
+.interim{min-height:0;margin:6px 0 0;font-style:italic;color:var(--muted);font-size:15px}
+.interim:empty{display:none}
+/* covered */
+.ticks{display:grid;gap:8px}
+label.tick{display:flex;gap:12px;align-items:center;font-weight:500;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+label.tick:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+label.tick input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
+/* results */
+.demo{background:var(--accent-soft);border:1px dashed var(--accent);padding:10px 12px;border-radius:12px;font-size:14px}
+.item h3{margin:4px 0 2px;font-size:18px}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface);color:var(--ink);margin-right:6px}
+.badge.overdue,.badge.symptom{background:#fdeee3;color:var(--warn)}
+.badge.due_soon{background:#e5f5ee;color:var(--ok)}
+.when{font-size:15px;font-weight:600;margin:4px 0}
+ul{padding-left:20px;margin:6px 0}
+details summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;font-size:13px;background:var(--surface);padding:10px;border-radius:8px;overflow:auto}
+footer{margin-top:36px;font-size:14px;color:var(--muted)}
+.overview h2{margin:0 0 2px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.stat{background:var(--surface);border-radius:12px;padding:7px 11px;font-size:14px}
+.stat b{font-size:17px}
+.tl-row{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:7px 6px 9px;font-weight:600;font-size:15px}
+.tl-row:hover,.tl-row:focus-visible{background:var(--surface)}
+.tl-row .tl-lab{display:flex;justify-content:space-between;gap:8px}
+.tl-row .tl-lab span:last-child{color:var(--muted);font-size:14px;font-weight:500;white-space:nowrap}
+.tl-track{display:block;position:relative;height:10px;background:var(--chip);border-radius:999px;margin-top:5px}
+.tl-bar{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--ok);min-width:10px}
+.tl-bar.overdue,.tl-bar.symptom{background:var(--warn)}
+.tl-bar.upcoming{background:repeating-linear-gradient(45deg,var(--accent) 0 6px,transparent 6px 9px);border:1px solid var(--accent)}
+.tl-row.off{opacity:.4}
+.tl-axis{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:2px 6px 0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.filters button[aria-pressed="true"]{background:var(--primary);color:#fff}
+.item.hide{display:none}
+.item.off{opacity:.55}
+.item.flash{animation:flash 1.2s ease}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
+.item .more{margin-top:8px}
+.item .more summary{font-weight:500;color:var(--muted);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts a.ghost{text-decoration:none;border-radius:12px;display:inline-block}
+.acts button[aria-pressed="true"]{background:var(--primary);color:#fff}
+.acts .state{font-size:14px;color:var(--muted);align-self:center}
+.cal-tip{font-size:14px;color:var(--muted);margin:6px 0 0}
+.remind{margin-top:16px;padding:14px 16px;border-radius:12px;background:#EEF4FB;border:1px solid #C9DCF0}
+.remind h3{margin:0 0 4px;font-size:17px}
+.remind p{margin:0;font-size:15px}
+.remind .primary{margin-top:10px}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a id="back" class="back" href="/app" hidden aria-label="Back to the app">←</a>
+  <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>
+  <span class="brand">Home Upkeep Planner</span>
+  <span class="pill">Prototype</span>
+</div></header>
+<main>
+<h1>What will your home need in the next 90 days?</h1>
+<p class="lede">You just had a home service done. Tell me a little about your home, and I'll lay out what's likely due, what isn't, and when, so the next thing doesn't catch you by surprise.</p>
+<div class="trust"><span>✓ Takes about 2 minutes</span><span>✓ No login, no booking</span><span>✓ No prices or offers</span></div>
+<div id="prefill" class="demo" hidden style="margin:0 0 14px"></div>
+
+<form id="f" novalidate>
+ <section class="card">
+  <div class="step"><b>1</b><h2>Your home</h2></div>
+  <div class="row">
+    <div><label for="city">City</label><input id="city" placeholder="e.g. Pune" autocomplete="off"></div>
+    <div><label for="hh">Who lives at home</label>
+      <select id="hh"><option value="">Choose…</option><option>Living alone</option><option>Flatmates</option><option>Couple, no kids</option><option>Family with young kids</option><option>Family with older kids</option><option>With parents / elderly family</option></select></div>
+  </div>
+ </section>
+
+ <section class="card">
+  <div class="step"><b>2</b><h2>The service you just had</h2></div>
+  <div class="tiles" role="group" aria-label="Pick a service">
+    <button type="button" class="tile" data-svc="AC or appliance repair" data-sub="appliance" aria-pressed="false"><span class="ic">❄️</span>AC &amp; appliance repair</button>
+    <button type="button" class="tile" data-svc="Home cleaning" data-sub="clean" aria-pressed="false"><span class="ic">🧽</span>Cleaning</button>
+    <button type="button" class="tile" data-svc="Pest control" data-sub="pest" aria-pressed="false"><span class="ic">🐜</span>Pest control</button>
+    <button type="button" class="tile" data-svc="Plumbing, electrical or carpentry work" data-sub="pec" aria-pressed="false"><span class="ic">🔧</span>Plumbing, electrician &amp; carpenter</button>
+    <button type="button" class="tile" data-svc="Painting or waterproofing" aria-pressed="false"><span class="ic">🎨</span>Painting &amp; waterproofing</button>
+    <button type="button" class="tile" data-svc="Water purifier service" aria-pressed="false"><span class="ic">💧</span>Water purifier</button>
+    <button type="button" class="tile" data-svc="Smart lock installation or service" aria-pressed="false"><span class="ic">🔐</span>Smart lock</button>
+    <button type="button" class="tile" data-svc="Women's salon or spa at home" data-sub="women" aria-pressed="false"><span class="ic">💅</span>Women's salon &amp; spa</button>
+    <button type="button" class="tile" data-svc="Men's salon or massage at home" data-sub="men" aria-pressed="false"><span class="ic">💈</span>Men's salon &amp; massage</button>
+    <button type="button" class="tile" data-svc="Home installation" data-sub="install" aria-pressed="false"><span class="ic">🛠️</span>Home installation</button>
+  </div>
+  <div class="subchips" id="sub" role="group" aria-labelledby="subH" hidden>
+    <span class="sub-h" id="subH"></span>
+    <div class="sub-btns" id="subBtns"></div>
+  </div>
+  <label for="last">Service <span class="hint">: pick one above or type it</span></label>
+  <input id="last" placeholder="e.g. bathroom deep clean, AC service" autocomplete="off">
+  <label for="dateBtn">When was it done?</label>
+  <div class="date-wrap">
+    <button type="button" id="dateBtn" class="field date" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal"><span id="dateTxt" class="ph">Select the date</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
+    <div id="cal" class="cal" role="dialog" aria-label="Choose the date the service was done" hidden>
+      <div class="cal-head">
+        <button type="button" class="nav" id="calPrev" aria-label="Previous month">‹</button>
+        <select id="calM" aria-label="Month"></select>
+        <select id="calY" aria-label="Year"></select>
+        <button type="button" class="nav" id="calNext" aria-label="Next month">›</button>
+      </div>
+      <div class="dow" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+      <div class="grid" id="calGrid" role="grid"></div>
+      <div class="cal-foot"><button type="button" class="ghost" id="calToday">Today</button><button type="button" class="ghost" id="calUnsure">I don't remember</button></div>
+    </div>
+  </div>
+  <input type="hidden" id="lastm">
+  <div class="quick" aria-label="Quick picks"><button type="button" data-q="0">Today</button><button type="button" data-q="7">A week ago</button><button type="button" data-q="30">About a month ago</button><button type="button" data-q="90">About 3 months ago</button></div>
+ </section>
+
+ <section class="card">
+  <div class="step"><b>3</b><h2>About your home</h2></div>
+  <label for="home" style="margin-top:4px">Appliances you have, when things were last done (roughly is fine), anything bothering you <span class="hint">: type or speak</span></label>
+  <div class="ta-wrap"><textarea id="home" maxlength="1600" placeholder="e.g. 2BHK, we own it, part-time maid. 2 ACs serviced around April. Water purifier filter changed about a year ago. Kitchen chimney never cleaned. Saw cockroaches last week."></textarea></div>
+  <p id="interim" class="interim" aria-live="polite"></p>
+  <div class="voice">
+    <button type="button" id="mic" class="mic" aria-pressed="false"><span class="dot" aria-hidden="true"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Speak instead</span></button>
+    <select id="micLang" aria-label="Language you'll speak in"><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="bn-IN">বাংলা</option></select>
+    <span class="count" id="count">0 / 1600</span>
+  </div>
+  <p class="note" id="micMsg" aria-live="polite" style="margin:8px 0 0">Tap <b>Speak instead</b>, talk naturally, then tap again to stop. Your words appear above so you can fix anything before planning. Not sure when something was done? Just say "not sure".</p>
+ </section>
+
+ <section class="card">
+  <div class="step"><b>4</b><h2>Already handled by someone else?</h2></div>
+  <p class="note" style="margin:0 0 10px">Tick any. I'll leave these off your plan.</p>
+  <div class="ticks">
+    <label class="tick"><input type="checkbox" name="covered" value="landlord"> My landlord handles repairs and the AC</label>
+    <label class="tick"><input type="checkbox" name="covered" value="building"> Building or society does pest control / tank cleaning</label>
+    <label class="tick"><input type="checkbox" name="covered" value="amc_ro"> Water purifier has the brand's service plan (AMC)</label>
+    <label class="tick"><input type="checkbox" name="covered" value="amc_ac"> AC has the brand's service plan (AMC)</label>
+    <label class="tick"><input type="checkbox" name="covered" value="maid_deep"> My help at home does deep cleaning</label>
+  </div>
+ </section>
+
+  <div class="chips" aria-label="Examples">
+    <button type="button" class="ghost" data-ex="0">Try an example: family flat</button>
+    <button type="button" class="ghost" data-ex="1">Try: renting alone</button>
+  </div>
+  <p class="note">Please don't include your name, phone number, address or any documents. I don't need them.</p>
+  <button class="primary" id="go" type="submit">Plan my next 90 days</button>
+  <p id="status" class="note" role="status" aria-live="polite"></p>
+</form>
+
+<section id="out" hidden>
+  <div id="demo" class="demo" hidden></div>
+  <div class="card overview">
+    <h2 id="summaryH" tabindex="-1">Your next 90 days</h2>
+    <p id="summary"></p>
+    <div class="stats" id="stats"></div>
+    <div id="tl" aria-label="Timeline of the next 90 days"></div>
+    <div class="tl-axis" id="tlAxis"></div>
+    <p class="cal-tip">Tap a row to jump to it. Solid bars are due now or soon; striped bars are coming up later.</p>
+    <div class="remind" id="allActs" hidden>
+      <h3>🔔 Set reminders for this plan</h3>
+      <p>Get a reminder when each window opens, with an alert the day before. Add one item with its <b>Remind me</b> button below, or the whole plan at once.</p>
+      <div class="acts">
+        <button class="primary" id="icsAll" type="button">🔔 Remind me about all items</button>
+      </div>
+      <p class="cal-tip" id="icsTip" hidden>Downloads one calendar file (.ics) that opens in Google Calendar, Apple Calendar, Outlook and most phone calendars. Nothing is sent from this page; you save the reminders yourself.</p>
+    </div>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="Show">
+    <button type="button" class="ghost" data-f="all" aria-pressed="true">All</button>
+    <button type="button" class="ghost" data-f="now" aria-pressed="false">Due now / soon</button>
+    <button type="button" class="ghost" data-f="problem" aria-pressed="false">Problems you noticed</button>
+    <button type="button" class="ghost" data-f="later" aria-pressed="false">Later</button>
+  </div>
+  <div id="items"></div>
+  <h2>Not needed yet</h2>
+  <ul id="notNeeded"></ul>
+  <div id="qWrap" hidden><h2>To make this plan sharper</h2><ul id="qs"></ul></div>
+  <details class="card"><summary>How the planner worked this out</summary><p class="note">The steps the AI took, in order. Dates come from a calculator, not the AI's guess.</p><ol id="trace"></ol></details>
+  <div class="card"><b>Was this useful?</b>
+    <div class="chips" id="fb"><button type="button" class="ghost" data-v="yes">Yes</button><button type="button" class="ghost" data-v="somewhat">Somewhat</button><button type="button" class="ghost" data-v="no">No</button></div>
+    <p class="note" id="fbmsg"></p></div>
+</section>
+
+<footer>Student prototype for a product course; not affiliated with any home-services company. Intervals are general rule-of-thumb guidance, not manufacturer advice. AI: Google Gemini (free tier). This page stores nothing, but what you type is sent to Google's Gemini API to make the plan, so keep personal details out. Voice typing uses your browser's speech service (in Chrome, Google's); no audio is kept by this page.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const EX=[
+ {city:"Pune",hh:"Family with young kids",last:"Bathroom deep clean (2 bathrooms)",lastm:"2026-11",home:"2BHK, we own it, part-time maid. 2 ACs, last serviced in April. Water purifier filter changed about a year ago. Kitchen chimney never cleaned since we moved in 2025. Saw a few cockroaches in the kitchen last week."},
+ {city:"Bengaluru",hh:"Living alone",last:"AC service",lastm:"2026-10",home:"Renting a 1BHK. One split AC (just serviced). Washing machine smells a bit. No water purifier, I buy cans. I'm travelling a lot in January."}];
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAY=864e5,today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+
+// ---- service tiles ----
+// Sub-options per group: [label, exact service sent to the planner]. Picking the exact service tells the
+// planner what was just done, so it isn't suggested again too soon.
+const SUBS={
+ appliance:{h:"Which appliance?",o:[["❄️ AC","AC service or repair"],["🫧 Washing machine","Washing machine service or repair"],["🧊 Refrigerator","Refrigerator repair"],["🍳 Chimney","Kitchen chimney cleaning or repair"],["📦 Microwave","Microwave repair"],["🔥 Stove","Gas stove service or repair"],["💻 Laptop","Laptop repair"],["🚿 Geyser","Geyser service or repair"],["🌬️ Air cooler","Air cooler service or repair"]]},
+ clean:{h:"Which cleaning?",o:[["🛁 Bathroom","Bathroom deep cleaning"],["🍽️ Kitchen","Kitchen deep cleaning"],["🛋️ Living & bedroom","Living room and bedroom cleaning"],["🏠 Full home","Full home deep cleaning"],["🧼 Sofa & carpet","Sofa and carpet cleaning"]]},
+ pest:{h:"Which pest control?",o:[["🪳 Cockroach control","Cockroach control"],["🐜 Ants & bed bugs","Ants and bed bugs control"]]},
+ women:{h:"Which service?",o:[["💅 Salon","Women's salon at home (waxing, threading, facial)"],["🧖‍♀️ Spa","Women's spa at home"],["💇‍♀️ Hair studio","Hair studio at home (haircut, colour, hair treatment)"],["💄 Makeup","Makeup at home"],["🥻 Saree & styling","Saree draping and styling at home"],["💆‍♀️ Massage","Massage for women at home"]]},
+ men:{h:"Which service?",o:[["💈 Salon for men","Men's salon at home (haircut, beard, grooming)"],["💆‍♂️ Massage for men","Massage for men at home"]]},
+ pec:{h:"Which one?",o:[["💡 Electrician","Electrician"],["🚰 Plumber","Plumber"],["🪚 Carpenter","Carpenter"]]},
+ install:{h:"Which installation?",o:[["🪔 Festival lights","Festival lights installation"],["🪑 Furniture assembly","Furniture assembly"],["🚿 Geyser service & repair","Geyser service or repair"],["🌀 Fan installation","Fan installation"]]}};
+const tiles=()=>document.querySelectorAll('.tiles .tile'),subBtns=()=>document.querySelectorAll('#subBtns button');
+let openSub=null;
+function showSub(key,parent){openSub=key;const s=SUBS[key];$('#sub').hidden=!s;$('#sub').dataset.k=key||'';if(!s){$('#subBtns').innerHTML='';return}
+ $('#subH').textContent=s.h;
+ $('#subBtns').innerHTML=s.o.map(([l,v])=>`<button type="button" class="ghost" aria-pressed="false"${v?` data-v="${esc(v)}"`:''}>${esc(l)}</button>`).join('');
+ subBtns().forEach(b=>b.onclick=()=>{
+  subBtns().forEach(x=>x.setAttribute('aria-pressed',x===b));$('#last').value=b.dataset.v;parent.setAttribute('aria-pressed','true')});}
+tiles().forEach(t=>t.onclick=()=>{
+ const key=t.dataset.sub||null;showSub(key,t);
+ tiles().forEach(x=>x.setAttribute('aria-pressed',x===t));
+ $('#last').value=t.dataset.svc;
+ if(key)$('#subBtns button').focus();else $('#last').focus()});
+$('#last').oninput=()=>{const v=$('#last').value;
+ let parent=null,opt=null;
+ for(const t of tiles()){const s=SUBS[t.dataset.sub];const o=s&&s.o.find(x=>x[1]===v);if(o&&!parent){parent=t;opt=o}}
+ if(parent&&openSub!==parent.dataset.sub)showSub(parent.dataset.sub,parent);
+ subBtns().forEach(x=>x.setAttribute('aria-pressed',!!opt&&x.dataset.v===v));
+ tiles().forEach(x=>x.setAttribute('aria-pressed',x===parent||(!!x.dataset.svc&&x.dataset.svc===v)))};
+// Find a tile or sub-option for a service name (used by the concept app's pre-fill).
+function selectService(name){const n=(name||'').toLowerCase();if(!n)return false;
+ const t=[...tiles()].find(x=>(x.dataset.svc||'').toLowerCase()===n);if(t){t.click();return true}
+ for(const p of tiles()){const s=SUBS[p.dataset.sub];if(!s)continue;const o=s.o.find(x=>x[1].toLowerCase().startsWith(n));
+  if(o){p.click();[...subBtns()].find(b=>b.dataset.v===o[1]).click();return true}}
+ return false}
+
+// ---- date calendar: pick year, month and day; future dates disabled ----
+let picked=null; // Date, "unsure", or null
+let view=new Date(today().getFullYear(),today().getMonth(),1);
+const YEARS=5;
+$('#calM').innerHTML=MON.map((m,i)=>`<option value="${i}" aria-label="${m}">${m.slice(0,3)}</option>`).join('');
+$('#calY').innerHTML=Array.from({length:YEARS+1},(_,i)=>today().getFullYear()-i).map(y=>`<option>${y}</option>`).join('');
+const sameDay=(a,b)=>a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+function drawCal(focusDay){
+ const t=today(),y=view.getFullYear(),m=view.getMonth();
+ $('#calM').value=m;$('#calY').value=y;
+ [...$('#calM').options].forEach(o=>o.disabled=y===t.getFullYear()&&+o.value>t.getMonth());
+ $('#calPrev').disabled=y===t.getFullYear()-YEARS&&m===0;
+ $('#calNext').disabled=y===t.getFullYear()&&m===t.getMonth();
+ const lead=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ let h='';for(let i=0;i<lead;i++)h+='<span></span>';
+ for(let d=1;d<=days;d++){const dt=new Date(y,m,d),fut=dt>t,sel=picked instanceof Date&&sameDay(dt,picked);
+  h+=`<button type="button" class="day${sameDay(dt,t)?' today':''}" data-d="${d}" aria-selected="${sel}" ${fut?'disabled':''} aria-label="${d} ${MON[m]} ${y}${fut?', in the future':''}" tabindex="-1">${d}</button>`}
+ $('#calGrid').innerHTML=h;
+ const f=$('#calGrid').querySelector(`[data-d="${focusDay}"]:not(:disabled)`)||$('#calGrid').querySelector('[aria-selected="true"]')||$('#calGrid').querySelector('.today')||[...$('#calGrid').querySelectorAll('.day:not(:disabled)')].pop();
+ if(f){f.tabIndex=0;if(focusDay)f.focus()}
+}
+function openCal(){const c=$('#cal');c.hidden=false;$('#dateBtn').setAttribute('aria-expanded','true');if(picked instanceof Date)view=new Date(picked.getFullYear(),picked.getMonth(),1);drawCal();(($('#calGrid').querySelector('[tabindex="0"]'))||$('#calM')).focus()}
+function closeCal(back){$('#cal').hidden=true;$('#dateBtn').setAttribute('aria-expanded','false');if(back)$('#dateBtn').focus()}
+function pick(v){picked=v;const tx=$('#dateTxt');tx.classList.remove('ph');
+ if(v==="unsure")tx.textContent="Don't remember";else{tx.textContent=v.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"long",year:"numeric"})+"  ·  "+ago(v)}
+ $('#lastm').value=v instanceof Date?v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0"):"";closeCal(true)}
+const ago=d=>{const n=Math.round((today()-d)/DAY);return n===0?"today":n===1?"yesterday":n<14?n+" days ago":n<60?Math.round(n/7)+" weeks ago":Math.round(n/30.4)+" months ago"};
+$('#dateBtn').onclick=()=>$('#cal').hidden?openCal():closeCal();
+$('#calPrev').onclick=()=>{view.setMonth(view.getMonth()-1);drawCal()};
+$('#calNext').onclick=()=>{view.setMonth(view.getMonth()+1);drawCal()};
+$('#calM').onchange=()=>{view=new Date(view.getFullYear(),+$('#calM').value,1);drawCal()};
+$('#calY').onchange=()=>{const t=today();let m=view.getMonth();if(+$('#calY').value===t.getFullYear()&&m>t.getMonth())m=t.getMonth();view=new Date(+$('#calY').value,m,1);drawCal()};
+$('#calGrid').onclick=e=>{const b=e.target.closest('.day');if(b&&!b.disabled)pick(new Date(view.getFullYear(),view.getMonth(),+b.dataset.d))};
+$('#calGrid').onkeydown=e=>{const b=e.target.closest('.day');if(!b)return;const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+ if(step){e.preventDefault();const d=new Date(view.getFullYear(),view.getMonth(),+b.dataset.d+step);if(d>today())return;view=new Date(d.getFullYear(),d.getMonth(),1);drawCal(d.getDate())}}; // Enter/Space: native button click
+$('#calToday').onclick=()=>pick(today());
+$('#calUnsure').onclick=()=>pick("unsure");
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>pick(new Date(+today()-(+b.dataset.q)*DAY)));
+document.addEventListener('keydown',e=>{if(e.key==="Escape"&&!$('#cal').hidden)closeCal(true)});
+document.addEventListener('click',e=>{if(!$('#cal').hidden&&!e.target.closest('.date-wrap'))closeCal()});
+function setWhen(ymv){const [y,m]=ymv.split('-').map(Number),t=today();pick(y===t.getFullYear()&&m-1===t.getMonth()?t:new Date(y,m-1,15))} // used by the examples
+const whenText=()=>picked==="unsure"?"date not remembered":picked instanceof Date?"on "+picked.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+", "+ago(picked):"";
+
+// ---- voice typing for "About your home" (Web Speech API; the browser does the speech-to-text) ----
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false,base="";
+const home=$('#home'),count=()=>$('#count').textContent=home.value.length+" / 1600";home.oninput=count;
+function micUI(on){listening=on;$('#mic').setAttribute('aria-pressed',on);$('#micTxt').textContent=on?"Stop":"Speak instead";if(!on)$('#interim').textContent=""}
+$('#mic').onclick=()=>{
+ if(!SR){$('#micMsg').innerHTML="Voice typing isn't available in this browser. Try Chrome, Edge or Safari, or type instead.";$('#micMsg').classList.add('err');return}
+ if(listening){rec.stop();return}
+ rec=new SR();rec.lang=$('#micLang').value;rec.continuous=true;rec.interimResults=true;
+ base=home.value.trim();
+ rec.onstart=()=>{micUI(true);$('#micMsg').classList.remove('err');$('#micMsg').textContent="Listening… speak now. Tap Stop when you're done."};
+ rec.onresult=e=>{let fin="",tmp="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else tmp+=r[0].transcript}
+  if(fin){base=(base?base.replace(/[.\s]*$/,". "):"")+fin.trim().replace(/^./,c=>c.toUpperCase());home.value=base.slice(0,1600);count()}
+  $('#interim').textContent=tmp};
+ rec.onerror=e=>{const m={"not-allowed":"Microphone access is blocked. Allow the microphone for this site in your browser settings, then try again.","service-not-allowed":"Microphone access is blocked. Allow the microphone for this site in your browser settings, then try again.","no-speech":"I didn't catch anything. Tap Speak instead and try again.","network":"Voice typing needs an internet connection. Please type instead.","audio-capture":"No microphone found. Please type instead."}[e.error];
+  if(m){$('#micMsg').textContent=m;$('#micMsg').classList.add('err')}};
+ rec.onend=()=>{micUI(false);if(!$('#micMsg').classList.contains('err'))$('#micMsg').textContent="Done. Check the text above and edit anything that's wrong. Tap Speak instead to add more."};
+ try{rec.start()}catch(err){micUI(false)}};
+$('#micLang').onchange=()=>{if(listening)rec.stop()};
+
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=EX[+b.dataset.ex];for(const k in e){if(k==="lastm")setWhen(e[k]);else $('#'+k).value=e[k]}$('#last').oninput();count()});
+const STATUS={overdue:"⚠ Overdue",due_soon:"● Due soon",upcoming:"○ Coming up",symptom:"! You noticed a problem"};
+const fmt=d=>{try{return new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}catch{return d}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let current=null;
+$('#f').onsubmit=async ev=>{ev.preventDefault();if(listening)rec.stop();
+ const parts=[];const v=id=>$('#'+id).value.trim();
+ if(v('city'))parts.push("City: "+v('city'));if(v('hh'))parts.push("Household: "+v('hh'));
+ if(v('last'))parts.push("Service just done: "+v('last')+(whenText()?" ("+whenText()+")":""));
+ if(v('home'))parts.push("About the home: "+v('home'));
+ const covered=[...document.querySelectorAll('input[name=covered]:checked')].map(c=>c.value);
+ const profile=parts.join("\n");
+ const st=$('#status');st.classList.remove('err');
+ if(profile.length<20){st.textContent="Tell me a bit more: at least your city and what's in your home.";st.classList.add('err');return}
+ $('#go').disabled=true;const t0=Date.now();const msg=()=>{const s=Math.round((Date.now()-t0)/1000);st.textContent=`Checking schedules, season and your home… ${s}s (usually under a minute on the free AI tier).`};msg();const tick=setInterval(msg,1000);
+ try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),200000);
+  const r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profile,covered}),signal:ctl.signal});clearTimeout(t);
+  const j=await r.json().catch(()=>({message:"Unexpected response."}));
+  if(!r.ok||j.error){st.textContent=j.message||"Something went wrong. Please try again.";st.classList.add('err');return}
+  st.textContent="";render(j);
+ }catch(e){st.textContent=e.name==="AbortError"?"That took too long. Please try again.":"Couldn't reach the planner. Check your connection and try again.";st.classList.add('err')}
+ finally{clearInterval(tick);$('#go').disabled=false}};
+function render(j){current=j;const p=j.plan;$('#out').hidden=false;
+ const demo=$('#demo');demo.hidden=j.mode!=="demo"&&j.mode!=="sample";if(j.mode==="demo")demo.innerHTML="<b>Sample plan.</b> The live AI isn't connected right now, so this is a worked example for this input: <i>"+esc(j.sample_input)+"</i>";else if(j.mode==="sample")demo.innerHTML="<b>Sample plan, not yours yet.</b> The AI is at capacity right now, so here is a worked example for a different home: <i>"+esc(j.sample_input)+"</i> Press <b>Plan my next 90 days</b> again in a minute for your own plan.";
+ $('#summary').textContent=p.summary;
+ state=p.items.map(()=>null);
+ $('#items').innerHTML=p.items.length?p.items.map((it,i)=>`<div class="card item" id="it${i}" data-g="${group(it)}"><span class="badge ${esc(it.status)}">${STATUS[it.status]||esc(it.status)}</span><span class="badge">Confidence: ${esc(it.confidence)}</span><h3>${esc(it.title)}</h3><div class="when">${fmt(it.window_start)} – ${fmt(it.window_end)} <span class="note">(${rel(it.window_start)})</span></div><p>${esc(it.why)}</p><b>Ways to get it done</b><ul>${it.options.map(o=>`<li>${esc(o)}</li>`).join('')}</ul><details class="more"><summary>Why this date?</summary><p class="note">${esc(it.basis)}</p></details><div class="acts"><a class="ghost" href="${gcal(it)}" target="_blank" rel="noopener">🔔 Remind me: Google Calendar</a><button class="ghost" type="button" data-ics="${i}">🔔 Remind me: other calendar</button><button class="ghost" type="button" data-done="${i}">Already done</button><button class="ghost" type="button" data-skip="${i}">Not for me</button><span class="state" id="st${i}" aria-live="polite"></span></div></div>`).join(''):'<p class="card">Nothing looks due in the next 90 days from what you told me.</p>';
+ $('#allActs').hidden=$('#icsTip').hidden=!p.items.length;
+ drawOverview(p);setFilter('all');
+ document.querySelectorAll('[data-done],[data-skip]').forEach(b=>b.onclick=()=>{const i=+(b.dataset.done??b.dataset.skip),v=b.dataset.done!==undefined?'done':'skip';state[i]=state[i]===v?null:v;mark(i);drawOverview(p)});
+ $('#notNeeded').innerHTML=p.not_needed_yet.map(n=>`<li><b>${esc(n.title)}</b>: ${esc(n.reason)}</li>`).join('')||'<li>None.</li>';
+ $('#qWrap').hidden=!p.questions_to_improve.length;$('#qs').innerHTML=p.questions_to_improve.map(q=>`<li>${esc(q)}</li>`).join('');
+ // Plain-language step for each tool call; the raw call stays behind "Show details" for anyone checking the AI.
+ const step=t=>{const i=t.input||{},o=t.output_summary,n=a=>Array.isArray(a)?a.length:0;
+  switch(t.tool){
+   case'fallback':return'Switched to the backup AI model (the main one was busy)';
+   case'get_seasonal_context':return`Checked the season ahead${i.city?' for '+i.city:''}${o&&o.seasons_in_window?': '+o.seasons_in_window.join(' and '):''}`;
+   case'get_upkeep_guidance':return`Looked up the rule of thumb for ${n(i.keys)} thing${n(i.keys)===1?'':'s'} in your home`;
+   case'compute_due_dates':return`Worked out due dates with a calculator for ${n(i.entries)} item${n(i.entries)===1?'':'s'}`;
+   case'list_service_types':return'Checked which kinds of home services exist';
+   case'submit_plan':return i&&i.rejected?'The server rejected a draft plan and the AI fixed it':'The server checked the plan (no prices, valid dates, at most 6 items) and accepted it';
+   default:return t.tool;}};
+ $('#trace').innerHTML=(j.trace||[]).map(t=>`<li>${esc(step(t))}<details class="raw"><summary>Show details</summary><pre>${esc(t.tool)} ${esc(JSON.stringify(t.input))}\n→ ${esc(typeof t.output_summary==='string'?t.output_summary:JSON.stringify(t.output_summary))}</pre></details></li>`).join('');
+ document.querySelectorAll('[data-ics]').forEach(b=>b.onclick=()=>dl([p.items[+b.dataset.ics]]));
+ $('#icsAll').onclick=()=>dl(p.items.filter((_,i)=>!state[i]));$('#fbmsg').textContent='';
+ $('#summaryH').scrollIntoView({behavior:'smooth'})}
+// ---- interactive overview ----
+let state=[];
+const toD=s=>new Date(s+"T00:00:00");
+const group=it=>it.status==="symptom"?"problem":it.status==="upcoming"?"later":"now";
+const rel=s=>{const n=Math.round((toD(s)-today())/DAY);return n<=0?"starts now":n===1?"from tomorrow":n<14?`in ${n} days`:n<60?`in ${Math.round(n/7)} weeks`:`in ${Math.round(n/30)} months`};
+const short=d=>d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+function drawOverview(p){
+ const t0=today(),span=90*DAY,pct=d=>Math.max(0,Math.min(100,(d-t0)/span*100));
+ const open=p.items.filter((_,i)=>!state[i]);
+ const c=k=>open.filter(it=>group(it)===k).length;
+ $('#stats').innerHTML=`<span class="stat"><b>${open.length}</b> to plan</span><span class="stat"><b>${c('now')}</b> due now / soon</span><span class="stat"><b>${c('problem')}</b> problem${c('problem')===1?'':'s'} noticed</span><span class="stat"><b>${c('later')}</b> later</span>`+(state.some(Boolean)?`<span class="stat"><b>${state.filter(Boolean).length}</b> ticked off</span>`:'');
+ $('#tl').innerHTML=p.items.map((it,i)=>{const a=pct(toD(it.window_start)),b=pct(+toD(it.window_end)+DAY);
+  return `<button type="button" class="tl-row${state[i]?' off':''}" data-go="${i}" aria-label="${esc(it.title)}, ${fmt(it.window_start)} to ${fmt(it.window_end)}${state[i]?', ticked off':''}"><span class="tl-lab"><span>${state[i]==='done'?'✓ ':state[i]==='skip'?'✗ ':''}${esc(it.title)}</span><span>${short(toD(it.window_start))} – ${short(toD(it.window_end))}</span></span><span class="tl-track"><span class="tl-bar ${esc(it.status)}" style="left:${a}%;width:${Math.max(2,b-a)}%"></span></span></button>`}).join('');
+ $('#tlAxis').innerHTML=[0,30,60,90].map(n=>`<span>${n?short(new Date(+t0+n*DAY)):'Today'}</span>`).join('');
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const el=$('#it'+b.dataset.go);if(el.classList.contains('hide'))setFilter('all');el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')});
+}
+function mark(i){const el=$('#it'+i),s=state[i];el.classList.toggle('off',!!s);
+ $('#st'+i).textContent=s==='done'?'Marked as done. Tap again to undo.':s==='skip'?"Marked as not for you. Tap again to undo.":'';
+ el.querySelector('[data-done]').setAttribute('aria-pressed',s==='done');el.querySelector('[data-skip]').setAttribute('aria-pressed',s==='skip')}
+function setFilter(f){document.querySelectorAll('#filters [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));
+ document.querySelectorAll('#items .item').forEach(el=>el.classList.toggle('hide',f!=='all'&&el.dataset.g!==f))}
+document.querySelectorAll('#filters [data-f]').forEach(b=>b.onclick=()=>setFilter(b.dataset.f));
+// Google Calendar: opens a pre-filled event the person saves themselves (nothing is sent by this page).
+function gcal(it){const d=s=>s.replace(/-/g,''),end=new Date(+toD(it.window_start)+DAY),e=end.getFullYear()+String(end.getMonth()+1).padStart(2,'0')+String(end.getDate()).padStart(2,'0');
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(it.title)+'&dates='+d(it.window_start)+'/'+e+'&details='+encodeURIComponent(it.why+'\nWindow: '+fmt(it.window_start)+' – '+fmt(it.window_end)+'\nOptions: '+it.options.join(' / '))}
+function dl(items){const d=s=>s.replace(/-/g,'');const now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const tx=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n'); // RFC 5545 text escaping
+ const fold=l=>{let o='';while(l.length>73){o+=l.slice(0,73)+'\r\n ';l=l.slice(73)}return o+l}; // RFC 5545 line folding
+ const ev=items.map((it,i)=>['BEGIN:VEVENT','UID:'+now+'-'+i+'@home-upkeep-planner','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+d(it.window_start),'SUMMARY:'+tx(it.title),'DESCRIPTION:'+tx(it.why+' Window: '+it.window_start+' to '+it.window_end+'. Options: '+it.options.join(' / ')),'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Reminder','END:VALARM','END:VEVENT'].map(fold).join('\r\n'));
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Home Upkeep Planner//EN',...ev,'END:VCALENDAR'].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='home-upkeep-reminders.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+document.querySelectorAll('#fb [data-v]').forEach(b=>b.onclick=()=>{$('#fbmsg').textContent="Thanks! Noted on this device only."})
+// Opened from the concept app's "Your next 90 days" card: pre-fill what the app already knows from the booking.
+;(()=>{const q=new URLSearchParams(location.search);if(q.get('from')!=='app')return;
+ $('#back').hidden=false;
+ const svc=q.get('svc'),city=q.get('city'),done=/^\d{4}-\d{2}-\d{2}$/.test(q.get('done')||'')?new Date(q.get('done')+"T00:00:00"):null;
+ const tile=svc&&selectService(svc);
+ if(city&&city.length<40)$('#city').value=city;
+ if(done&&!isNaN(done)&&done<=today()){pick(done);}
+ document.activeElement?.blur();window.scrollTo(0,0);
+ const p=$('#prefill');p.hidden=false;
+ p.innerHTML="<b>Pre-filled from your booking:</b> "+esc(tile?svc:"your service")+(done&&!isNaN(done)?" on "+fmt(q.get('done')):"")+(city?" · "+esc(city):"")+". Add a few lines about your home and you're done."})();
+</script>
+</body>
+</html>

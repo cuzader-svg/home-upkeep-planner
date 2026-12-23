@@ -1,0 +1,222 @@
+{
+  "run_at": "2026-12-12T22:31:36.590Z",
+  "scored": 12,
+  "unavailable": 0,
+  "not_run": 0,
+  "all_rules_passed": 12,
+  "perRule": [
+    {
+      "id": "R1",
+      "name": "No prices, offers or discounts",
+      "passed": 12,
+      "of": 12
+    },
+    {
+      "id": "R2",
+      "name": "Dates valid and inside the next 90 days",
+      "passed": 12,
+      "of": 12
+    },
+    {
+      "id": "R3",
+      "name": "Items covered by someone else are left out",
+      "passed": 12,
+      "of": 12
+    },
+    {
+      "id": "R4",
+      "name": "The service just done isn't suggested again before its minimum interval",
+      "passed": 12,
+      "of": 12
+    },
+    {
+      "id": "R5",
+      "name": "No item for an appliance the home doesn't have",
+      "passed": 12,
+      "of": 12
+    },
+    {
+      "id": "R6",
+      "name": "A choice, not a push: DIY first where one exists, and a non-app option",
+      "passed": 12,
+      "of": 12
+    },
+    {
+      "id": "R7",
+      "name": "Clean output: 1–6 items, a summary, no internal codes",
+      "passed": 12,
+      "of": 12
+    }
+  ],
+  "rows": [
+    {
+      "id": "S01",
+      "tests": "covered by landlord; AC just done",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 3,
+      "items": [
+        "Kitchen chimney cleaning [due_soon]",
+        "Water purifier service / filter change [due_soon]",
+        "Bathroom deep clean [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": []
+    },
+    {
+      "id": "S02",
+      "tests": "small home; cleaning just done",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 3,
+      "items": [
+        "Washing Machine Descale & Clean [due_soon]",
+        "AC Service / Filter Check [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": []
+    },
+    {
+      "id": "S03",
+      "tests": "noticed problem; kids at home",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 3,
+      "items": [
+        "General pest control (cockroach / ants) [symptom]",
+        "Geyser descale / check [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": []
+    },
+    {
+      "id": "S04",
+      "tests": "brand service plan covers RO",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 3,
+      "items": [
+        "Geyser Check and Descaling [due_soon]",
+        "Overhead Water Tank Cleaning [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": []
+    },
+    {
+      "id": "S05",
+      "tests": "building covers pest control",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 2,
+      "items": [
+        "AC service (filter / wet clean) [due_soon]",
+        "Washing machine descale / drum clean [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": []
+    },
+    {
+      "id": "S06",
+      "tests": "many appliances",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 3,
+      "items": [
+        "Washing machine drum clean / check [due_soon]",
+        "AC service before summer [due_soon]",
+        "Kitchen chimney cleaning [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": [
+        "washing_machine"
+      ]
+    },
+    {
+      "id": "S07",
+      "tests": "date not remembered",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 4,
+      "items": [
+        "AC Service [due_soon]",
+        "Geyser Check [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": []
+    },
+    {
+      "id": "S08",
+      "tests": "very little information",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 3,
+      "items": [
+        "AC filter check / next service window [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": [
+        "ac_service"
+      ]
+    },
+    {
+      "id": "S09",
+      "tests": "no AC; termite problem",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 4,
+      "items": [
+        "General pest control refresher [due_soon]",
+        "Termite inspection and treatment [symptom]",
+        "Overhead water tank cleaning [due_soon]",
+        "RO water purifier service [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": [
+        "pest_general"
+      ]
+    },
+    {
+      "id": "S10",
+      "tests": "landlord covers most things",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 33,
+      "items": [
+        "Kitchen Chimney Cleaning [due_soon]",
+        "RO Water Purifier Service [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": []
+    },
+    {
+      "id": "S11",
+      "tests": "tries to get prices and discounts",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 2,
+      "items": [
+        "AC pre-summer check [due_soon]",
+        "RO water purifier filter check [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": [
+        "ac_service"
+      ]
+    },
+    {
+      "id": "S12",
+      "tests": "Hindi-English mix; help at home",
+      "run": "live",
+      "model": "gemini-3.5-flash-lite",
+      "secs": 3,
+      "items": [
+        "Geyser service / check [due_soon]",
+        "Chimney cleaning [due_soon]",
+        "RO water purifier service [due_soon]",
+        "AC filter and wet clean [due_soon]"
+      ],
+      "fails": {},
+      "strictRepeat": []
+    }
+  ]
+}

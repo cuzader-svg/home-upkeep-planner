@@ -1,0 +1,145 @@
+{
+  "id": "S10",
+  "sent": {
+    "profile": "City: Bengaluru\nHousehold: Couple, no kids\nService just done: Sofa cleaning (on 23 Nov 2026, 3 weeks ago)\nAbout the home: Rented 2BHK. The landlord handles the AC, plumbing, electricals and the geyser. We have an RO purifier and a chimney.",
+    "covered": [
+      "landlord"
+    ]
+  },
+  "status": 200,
+  "secs": 33,
+  "response": {
+    "mode": "live",
+    "today": "2026-12-12",
+    "plan": {
+      "not_needed_yet": [
+        {
+          "reason": "Recently cleaned on 23 Nov 2026; next due around mid-2027.",
+          "title": "Sofa Cleaning"
+        },
+        {
+          "title": "AC Service & Repairs",
+          "reason": "Handled by your landlord per your rental agreement."
+        },
+        {
+          "title": "Plumbing & Electrical Checks",
+          "reason": "Handled by your landlord per your rental agreement."
+        },
+        {
+          "title": "Geyser Service",
+          "reason": "Handled by your landlord per your rental agreement."
+        }
+      ],
+      "items": [
+        {
+          "window_start": "2026-12-12",
+          "confidence": "medium",
+          "why": "Since you have a chimney and the last service date is unknown, it's a good time to check if the filters need a wash or professional degreasing.",
+          "basis": "Rule-of-thumb interval of 3-6 months for heavy cooking areas, last serviced unknown. Typical gap: every 3–6 months (rule of thumb, not manufacturer advice).",
+          "status": "due_soon",
+          "window_end": "2027-01-11",
+          "options": [
+            "DIY: Wash baffle filters monthly with hot soapy water.",
+            "Your regular local technician",
+            "Home-services app"
+          ],
+          "key": "chimney_clean",
+          "title": "Kitchen Chimney Cleaning"
+        },
+        {
+          "basis": "Rule-of-thumb interval of 6-12 months for water purifier filters, last serviced unknown. Typical gap: every 6–12 months (rule of thumb, not manufacturer advice).",
+          "window_start": "2026-12-12",
+          "key": "ro_filter",
+          "window_end": "2027-01-11",
+          "title": "RO Water Purifier Service",
+          "confidence": "medium",
+          "status": "due_soon",
+          "why": "Your RO purifier should be serviced periodically to ensure water safety, and since it hasn't been tracked recently, scheduling a check soon is wise.",
+          "options": [
+            "DIY: Check TDS with a cheap meter monthly.",
+            "Your regular RO technician or brand service",
+            "Home-services app"
+          ]
+        }
+      ],
+      "summary": "Your rented 2BHK is largely managed by your landlord for major systems, leaving just a couple of routine appliance checks for you to track over the next 90 days.",
+      "questions_to_improve": [
+        "When were your RO filters and kitchen chimney last serviced?"
+      ]
+    },
+    "trace": [
+      {
+        "tool": "fallback",
+        "input": {
+          "from": "gemini-3.8-flash",
+          "to": "gemini-3.5-flash-lite"
+        },
+        "output_summary": "primary model too slow; restarted on fallback model"
+      },
+      {
+        "tool": "get_seasonal_context",
+        "input": {
+          "city": "Bengaluru",
+          "month": 12
+        },
+        "output_summary": {
+          "city": "Bengaluru",
+          "climate_group": "moderate_plateau",
+          "assumption": null,
+          "months_in_window": [
+            12,
+            1,
+            2,
+            3
+          ],
+          "seasons_in_window": [
+            "summer",
+            "winter"
+          ]
+        }
+      },
+      {
+        "tool": "compute_due_dates",
+        "input": {
+          "entries": [
+            {
+              "last_done": "2026-11-23",
+              "key": "sofa_carpet_clean"
+            },
+            {
+              "key": "ro_filter",
+              "last_done": "unknown"
+            },
+            {
+              "last_done": "unknown",
+              "key": "chimney_clean"
+            }
+          ]
+        },
+        "output_summary": "sofa_carpet_clean: not_due_within_90_days; ro_filter: unknown_last_done; chimney_clean: unknown_last_done"
+      },
+      {
+        "tool": "get_upkeep_guidance",
+        "input": {
+          "keys": [
+            "sofa_carpet_clean",
+            "ro_filter",
+            "chimney_clean"
+          ]
+        },
+        "output_summary": "3 items"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "items": 2,
+          "not_needed": 4,
+          "diy_replaced": 2,
+          "moved_as_covered": 0
+        },
+        "output_summary": "plan accepted"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite"
+  }
+}

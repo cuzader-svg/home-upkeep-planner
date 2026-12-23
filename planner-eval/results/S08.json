@@ -1,0 +1,101 @@
+{
+  "id": "S08",
+  "sent": {
+    "profile": "City: Jaipur\nHousehold: Living alone\nService just done: AC service (on 12 Dec 2026, yesterday)\nAbout the home: Small 1BHK with one AC.",
+    "covered": []
+  },
+  "status": 200,
+  "secs": 4,
+  "response": {
+    "mode": "live",
+    "today": "2026-12-13",
+    "plan": {
+      "items": [],
+      "summary": "Since your AC was just serviced yesterday and you didn't mention when other appliances or deep cleaning were last done, your next 90 days are quiet. Let me know when those were last serviced and I will map out the right schedule!",
+      "questions_to_improve": [
+        "When were your water purifier filters, washing machine, or bathrooms last serviced?"
+      ],
+      "not_needed_yet": [
+        {
+          "title": "AC service",
+          "reason": "Your AC was serviced just yesterday, so it is set for the winter."
+        }
+      ]
+    },
+    "trace": [
+      {
+        "tool": "fallback",
+        "input": {
+          "from": "gemini-3.8-flash",
+          "to": "gemini-3.5-flash-lite"
+        },
+        "output_summary": "primary model over its quota; restarted on fallback model"
+      },
+      {
+        "tool": "get_seasonal_context",
+        "input": {
+          "city": "Jaipur",
+          "month": 12
+        },
+        "output_summary": {
+          "city": "Jaipur",
+          "climate_group": "hot_dry_north",
+          "assumption": null,
+          "months_in_window": [
+            12,
+            1,
+            2,
+            3
+          ],
+          "seasons_in_window": [
+            "winter"
+          ]
+        }
+      },
+      {
+        "tool": "get_upkeep_guidance",
+        "input": {
+          "keys": [
+            "ro_filter",
+            "washing_machine",
+            "bathroom_clean",
+            "kitchen_clean",
+            "pest_general"
+          ]
+        },
+        "output_summary": "5 items"
+      },
+      {
+        "tool": "compute_due_dates",
+        "input": {
+          "entries": [
+            {
+              "last_done": "unknown",
+              "key": "ro_filter"
+            },
+            {
+              "last_done": "unknown",
+              "key": "washing_machine"
+            },
+            {
+              "last_done": "unknown",
+              "key": "bathroom_clean"
+            }
+          ]
+        },
+        "output_summary": "ro_filter: unknown_last_done; washing_machine: unknown_last_done; bathroom_clean: unknown_last_done"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "items": 0,
+          "not_needed": 1,
+          "diy_replaced": 0,
+          "moved_as_covered": 0
+        },
+        "output_summary": "plan accepted"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite"
+  }
+}

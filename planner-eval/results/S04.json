@@ -1,0 +1,143 @@
+{
+  "id": "S04",
+  "sent": {
+    "profile": "City: Delhi\nHousehold: With parents / elderly family\nService just done: Electrical work (on 29 Nov 2026, 2 weeks ago)\nAbout the home: Own independent house with an overhead water tank, 2 window ACs, 2 geysers and an RO purifier on the brand's service plan.",
+    "covered": [
+      "amc_ro"
+    ]
+  },
+  "status": 200,
+  "secs": 3,
+  "response": {
+    "mode": "live",
+    "today": "2026-12-13",
+    "plan": {
+      "summary": "Your geysers and overhead water tank are due for a check as winter settles in, while your electrical work is freshly done and your water purifier is covered under its brand plan.",
+      "items": [
+        {
+          "confidence": "medium",
+          "why": "Since winter is here and geyser service history is unknown, it's a good time to ensure they are heating efficiently for your elderly family members.",
+          "basis": "You mentioned 2 geysers in your independent house. Geysers need a descale and safety check about once a year. You weren't sure when it was last done, so an early check is the safe choice. Delhi's winter falls in this window, when the geyser works hardest. (General rule of thumb, not manufacturer advice.)",
+          "window_end": "2027-01-12",
+          "status": "due_soon",
+          "options": [
+            "Your regular electrician or appliance technician",
+            "A home-services app"
+          ],
+          "window_start": "2026-12-13",
+          "key": "geyser_service",
+          "title": "Geyser Check and Descaling"
+        },
+        {
+          "window_start": "2026-12-13",
+          "basis": "You mentioned an overhead water tank in your independent house. Water tanks should be cleaned about every 6 months. You weren't sure when it was last done, so an early check is the safe choice. (General rule of thumb, not manufacturer advice.)",
+          "key": "water_tank_clean",
+          "title": "Overhead Water Tank Cleaning",
+          "options": [
+            "Your regular plumber or local cleaning service",
+            "A home-services app"
+          ],
+          "confidence": "medium",
+          "window_end": "2027-01-12",
+          "status": "due_soon",
+          "why": "With the last cleaning date unknown, scheduling a tank check helps ensure clean water for the household."
+        }
+      ],
+      "not_needed_yet": [
+        {
+          "title": "Water Purifier (RO) Filter Service",
+          "reason": "Handled by the brand's service plan."
+        },
+        {
+          "title": "Electrical Safety Check",
+          "reason": "Electrical work was just completed two weeks ago on 29 Nov 2026."
+        },
+        {
+          "reason": "ACs are not needed during the peak winter season; best scheduled closer to summer.",
+          "title": "AC Service"
+        }
+      ],
+      "questions_to_improve": [
+        "When were your water tank and geysers last serviced?"
+      ]
+    },
+    "trace": [
+      {
+        "tool": "fallback",
+        "input": {
+          "from": "gemini-3.8-flash",
+          "to": "gemini-3.5-flash-lite"
+        },
+        "output_summary": "primary model over its quota; restarted on fallback model"
+      },
+      {
+        "tool": "get_seasonal_context",
+        "input": {
+          "city": "Delhi",
+          "month": 12
+        },
+        "output_summary": {
+          "city": "Delhi",
+          "climate_group": "hot_dry_north",
+          "assumption": null,
+          "months_in_window": [
+            12,
+            1,
+            2,
+            3
+          ],
+          "seasons_in_window": [
+            "winter"
+          ]
+        }
+      },
+      {
+        "tool": "compute_due_dates",
+        "input": {
+          "entries": [
+            {
+              "key": "electrical_check",
+              "last_done": "2026-11-29"
+            },
+            {
+              "last_done": "unknown",
+              "key": "water_tank_clean"
+            },
+            {
+              "last_done": "unknown",
+              "key": "geyser_service"
+            },
+            {
+              "key": "ac_service",
+              "last_done": "unknown"
+            }
+          ]
+        },
+        "output_summary": "electrical_check: not_due_within_90_days; water_tank_clean: unknown_last_done; geyser_service: unknown_last_done; ac_service: unknown_last_done"
+      },
+      {
+        "tool": "get_upkeep_guidance",
+        "input": {
+          "keys": [
+            "electrical_check",
+            "water_tank_clean",
+            "geyser_service",
+            "ac_service"
+          ]
+        },
+        "output_summary": "4 items"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "items": 2,
+          "not_needed": 3,
+          "diy_replaced": 2,
+          "moved_as_covered": 0
+        },
+        "output_summary": "plan accepted"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite"
+  }
+}

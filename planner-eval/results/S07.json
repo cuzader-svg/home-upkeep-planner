@@ -1,0 +1,140 @@
+{
+  "id": "S07",
+  "sent": {
+    "profile": "City: Hyderabad\nHousehold: Couple, no kids\nService just done: Home cleaning (date not remembered)\nAbout the home: 2BHK rented, one AC and a gas geyser.",
+    "covered": []
+  },
+  "status": 200,
+  "secs": 4,
+  "response": {
+    "mode": "live",
+    "today": "2026-12-13",
+    "plan": {
+      "questions_to_improve": [
+        "When was your AC last serviced?",
+        "When was your geyser last checked?"
+      ],
+      "not_needed_yet": [
+        {
+          "title": "Full Home Deep Clean",
+          "reason": "You just had a full home cleaning done, so this is not needed for several months."
+        }
+      ],
+      "items": [
+        {
+          "options": [
+            "DIY: Rinse the indoor filter every 2 to 4 weeks in heavy use.",
+            "Clean the filter yourself",
+            "Your regular technician",
+            "A home-services app"
+          ],
+          "basis": "You mentioned your home has one AC. Most ACs need a filter and wet clean every 3–6 months of use. You weren't sure when it was last done, so an early check is the safe choice. (General rule of thumb, not manufacturer advice.)",
+          "why": "Since the date of the last service is unknown, getting a check before the warmer months arrive in Hyderabad is a good idea.",
+          "window_start": "2026-12-13",
+          "confidence": "medium",
+          "window_end": "2027-01-12",
+          "title": "AC Service",
+          "key": "ac_service",
+          "status": "due_soon"
+        },
+        {
+          "confidence": "medium",
+          "window_end": "2027-01-12",
+          "options": [
+            "Your regular technician",
+            "A home-services app"
+          ],
+          "window_start": "2026-12-13",
+          "status": "due_soon",
+          "title": "Geyser Check",
+          "key": "geyser_service",
+          "basis": "You mentioned your home has a gas geyser. Geysers need a descale and safety check about once a year. You weren't sure when it was last done, so an early check is the safe choice. Hyderabad's winter falls in this window, when the geyser works hardest. (General rule of thumb, not manufacturer advice.)",
+          "why": "Since you have a geyser and the last service date is unknown, it is wise to check it during the winter months."
+        }
+      ],
+      "summary": "Since you just had your home cleaned, your 2BHK is in great shape, with only your AC and geyser needing a quick check this winter."
+    },
+    "trace": [
+      {
+        "tool": "fallback",
+        "input": {
+          "from": "gemini-3.8-flash",
+          "to": "gemini-3.5-flash-lite"
+        },
+        "output_summary": "primary model over its quota; restarted on fallback model"
+      },
+      {
+        "tool": "retry",
+        "input": {
+          "status": 429,
+          "attempt": 1
+        },
+        "output_summary": "AI service busy; retrying in 1.5s"
+      },
+      {
+        "tool": "get_seasonal_context",
+        "input": {
+          "city": "Hyderabad",
+          "month": 12
+        },
+        "output_summary": {
+          "city": "Hyderabad",
+          "climate_group": "moderate_plateau",
+          "assumption": null,
+          "months_in_window": [
+            12,
+            1,
+            2,
+            3
+          ],
+          "seasons_in_window": [
+            "summer",
+            "winter"
+          ]
+        }
+      },
+      {
+        "tool": "compute_due_dates",
+        "input": {
+          "entries": [
+            {
+              "key": "ac_service",
+              "last_done": "unknown"
+            },
+            {
+              "key": "geyser_service",
+              "last_done": "unknown"
+            },
+            {
+              "key": "full_home_clean",
+              "last_done": "unknown"
+            }
+          ]
+        },
+        "output_summary": "ac_service: unknown_last_done; geyser_service: unknown_last_done; full_home_clean: unknown_last_done"
+      },
+      {
+        "tool": "get_upkeep_guidance",
+        "input": {
+          "keys": [
+            "ac_service",
+            "geyser_service",
+            "full_home_clean"
+          ]
+        },
+        "output_summary": "3 items"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "items": 2,
+          "not_needed": 1,
+          "diy_replaced": 1,
+          "moved_as_covered": 0
+        },
+        "output_summary": "plan accepted"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite"
+  }
+}

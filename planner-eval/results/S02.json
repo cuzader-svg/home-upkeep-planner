@@ -1,0 +1,132 @@
+{
+  "id": "S02",
+  "sent": {
+    "profile": "City: Bengaluru\nHousehold: Living alone\nService just done: Bathroom deep clean (on 2 Dec 2026, 11 days ago)\nAbout the home: 1BHK rented flat, one split AC and a front-load washing machine. No chimney.",
+    "covered": []
+  },
+  "status": 200,
+  "secs": 3,
+  "response": {
+    "mode": "live",
+    "today": "2026-12-13",
+    "plan": {
+      "questions_to_improve": [
+        "When was your AC last serviced?",
+        "When was your washing machine last cleaned?"
+      ],
+      "not_needed_yet": [
+        {
+          "title": "Bathroom Deep Clean",
+          "reason": "Your bathroom was deep cleaned on 2 Dec 2026 and does not need another deep clean for several months."
+        }
+      ],
+      "summary": "Your bathroom is freshly cleaned, leaving just your AC and washing machine to check over the next month.",
+      "items": [
+        {
+          "options": [
+            "DIY: Run an empty hot cycle with descaler monthly.",
+            "Your regular local technician",
+            "Home-services app"
+          ],
+          "why": "Front-load machines benefit from a periodic drum clean to prevent residue and odours.",
+          "confidence": "medium",
+          "basis": "You mentioned a front-load washing machine. Washing machines need a descale or drum clean every 3–6 months. You weren't sure when it was last done, so an early check is the safe choice. (General rule of thumb, not manufacturer advice.)",
+          "window_end": "2027-01-12",
+          "window_start": "2026-12-13",
+          "key": "washing_machine",
+          "status": "due_soon",
+          "title": "Washing Machine Descale & Clean"
+        },
+        {
+          "key": "ac_service",
+          "options": [
+            "DIY: Rinse the indoor filter every 2 to 4 weeks in heavy use.",
+            "Your regular local technician",
+            "Home-services app"
+          ],
+          "basis": "You mentioned one split AC. Most ACs need a filter and wet clean every 3–6 months of use. You weren't sure when it was last done, so an early check is the safe choice. (General rule of thumb, not manufacturer advice.)",
+          "status": "due_soon",
+          "why": "Since the last service date is unknown, checking the AC now ensures it runs efficiently.",
+          "window_end": "2027-01-12",
+          "confidence": "medium",
+          "window_start": "2026-12-13",
+          "title": "AC Service / Filter Check"
+        }
+      ]
+    },
+    "trace": [
+      {
+        "tool": "fallback",
+        "input": {
+          "from": "gemini-3.8-flash",
+          "to": "gemini-3.5-flash-lite"
+        },
+        "output_summary": "primary model over its quota; restarted on fallback model"
+      },
+      {
+        "tool": "get_seasonal_context",
+        "input": {
+          "city": "Bengaluru",
+          "month": 12
+        },
+        "output_summary": {
+          "city": "Bengaluru",
+          "climate_group": "moderate_plateau",
+          "assumption": null,
+          "months_in_window": [
+            12,
+            1,
+            2,
+            3
+          ],
+          "seasons_in_window": [
+            "summer",
+            "winter"
+          ]
+        }
+      },
+      {
+        "tool": "compute_due_dates",
+        "input": {
+          "entries": [
+            {
+              "last_done": "2026-12-02",
+              "key": "bathroom_clean"
+            },
+            {
+              "last_done": "unknown",
+              "key": "ac_service"
+            },
+            {
+              "key": "washing_machine",
+              "last_done": "unknown"
+            }
+          ]
+        },
+        "output_summary": "bathroom_clean: not_due_within_90_days; ac_service: unknown_last_done; washing_machine: unknown_last_done"
+      },
+      {
+        "tool": "get_upkeep_guidance",
+        "input": {
+          "keys": [
+            "bathroom_clean",
+            "ac_service",
+            "washing_machine"
+          ]
+        },
+        "output_summary": "3 items"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "items": 2,
+          "not_needed": 1,
+          "diy_replaced": 2,
+          "moved_as_covered": 0
+        },
+        "output_summary": "plan accepted"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite"
+  }
+}

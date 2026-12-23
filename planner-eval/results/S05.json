@@ -1,0 +1,138 @@
+{
+  "id": "S05",
+  "sent": {
+    "profile": "City: Chennai\nHousehold: Flatmates\nService just done: Plumbing (on 13 Nov 2026, 4 weeks ago)\nAbout the home: Rented 3BHK, one AC in the hall and a washing machine. The society does pest control every quarter.",
+    "covered": [
+      "building"
+    ]
+  },
+  "status": 200,
+  "secs": 2,
+  "response": {
+    "mode": "live",
+    "today": "2026-12-13",
+    "plan": {
+      "summary": "Your hall AC and washing machine are good candidates for a check in the coming weeks. Society-handled pest control is covered, and your plumbing was recently sorted.",
+      "questions_to_improve": [
+        "Do you notice any issues with your AC cooling or washing machine right now?"
+      ],
+      "items": [
+        {
+          "options": [
+            "DIY: Rinse the indoor filter every 2 to 4 weeks in heavy use.",
+            "Your regular technician",
+            "Home-services app"
+          ],
+          "window_end": "2027-01-12",
+          "why": "It is good to keep your hall AC running efficiently for the coming months.",
+          "key": "ac_service",
+          "basis": "You mentioned one AC in the hall. Most ACs need a filter and wet clean every 3–6 months of use. You weren't sure when it was last done, so an early check is the safe choice. (General rule of thumb, not manufacturer advice.)",
+          "confidence": "medium",
+          "status": "due_soon",
+          "window_start": "2026-12-13",
+          "title": "AC service (filter / wet clean)"
+        },
+        {
+          "status": "due_soon",
+          "window_start": "2026-12-13",
+          "title": "Washing machine descale / drum clean",
+          "options": [
+            "DIY: Run an empty hot cycle with descaler monthly.",
+            "Your regular technician",
+            "Home-services app"
+          ],
+          "window_end": "2027-01-12",
+          "confidence": "medium",
+          "why": "A routine drum clean helps prevent odours and keeps clothes fresh.",
+          "key": "washing_machine",
+          "basis": "You mentioned a washing machine. Washing machines need a descale or drum clean every 3–6 months. You weren't sure when it was last done, so an early check is the safe choice. (General rule of thumb, not manufacturer advice.)"
+        }
+      ],
+      "not_needed_yet": [
+        {
+          "title": "General pest control",
+          "reason": "Handled by your society."
+        },
+        {
+          "title": "Plumbing check",
+          "reason": "Recently done four weeks ago and no new symptoms reported."
+        }
+      ]
+    },
+    "trace": [
+      {
+        "tool": "fallback",
+        "input": {
+          "from": "gemini-3.8-flash",
+          "to": "gemini-3.5-flash-lite"
+        },
+        "output_summary": "primary model over its quota; restarted on fallback model"
+      },
+      {
+        "tool": "get_seasonal_context",
+        "input": {
+          "city": "Chennai",
+          "month": 12
+        },
+        "output_summary": {
+          "city": "Chennai",
+          "climate_group": "hot_humid_coastal",
+          "assumption": null,
+          "months_in_window": [
+            12,
+            1,
+            2,
+            3
+          ],
+          "seasons_in_window": [
+            "summer",
+            "winter"
+          ]
+        }
+      },
+      {
+        "tool": "compute_due_dates",
+        "input": {
+          "entries": [
+            {
+              "key": "plumbing_check",
+              "last_done": "2026-11-13"
+            },
+            {
+              "key": "ac_service",
+              "last_done": "unknown"
+            },
+            {
+              "key": "washing_machine",
+              "last_done": "unknown"
+            }
+          ]
+        },
+        "output_summary": "plumbing_check: symptom_only; ac_service: unknown_last_done; washing_machine: unknown_last_done"
+      },
+      {
+        "tool": "get_upkeep_guidance",
+        "input": {
+          "keys": [
+            "plumbing_check",
+            "ac_service",
+            "washing_machine",
+            "pest_general"
+          ]
+        },
+        "output_summary": "4 items"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "items": 2,
+          "not_needed": 2,
+          "diy_replaced": 2,
+          "moved_as_covered": 0
+        },
+        "output_summary": "plan accepted"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite"
+  }
+}
