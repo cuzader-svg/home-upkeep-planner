@@ -2,6 +2,8 @@
 
 **By Shugum Roy**
 
+[![Home Upkeep Planner: a phone showing a 90-day home upkeep plan, beside tiles for AC repair, cleaning, plumbing and pest control](images/thumbnail.png)](https://home-upkeep-planner.vercel.app)
+
 **An AI product case study: why customers don't come back after a home service that went fine, and a 2-minute plan that addresses it.**
 
 | | |
