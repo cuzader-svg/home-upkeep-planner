@@ -10,7 +10,7 @@
 | **AI Evidence Log** | https://cuzader-svg.github.io/repeat-booking-discovery/evidence/ |
 | **Project documents** | https://cuzader-svg.github.io/repeat-booking-discovery/docs/ |
 
-> Graduation project for the NextLeap PM Fellowship, December 2026. Independent student work, not affiliated with or endorsed by Urban Company.
+> Graduation project for the NextLeap PM Fellowship, December 2026 (passed). Independent student work, not affiliated with or endorsed by Urban Company.
 
 ## The brief
 
